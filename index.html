@@ -604,19 +604,147 @@ function shuffle(arr) {
   return a;
 }
 
+function makeNumericDistractors(ans) {
+  const numMap = {
+    "1時間": ["2時間", "3時間", "30分", "4時間"],
+    "東経135度": ["東経120度", "東経140度", "東経150度", "西経135度"],
+    "1km": ["2km", "500m", "2.5km", "4km"],
+    "12海里": ["24海里", "200海里", "3海里", "50海里"],
+    "約38万㎢": ["約28万㎢", "約48万㎢", "約58万㎢", "約18万㎢"],
+    "約67％（約3分の2）": ["約50％（約2分の1）", "約80％（約5分の4）", "約33％（約3分の1）", "約45％"],
+    "約12％": ["約25％", "約35％", "約5％", "約40％"],
+    "50mごと": ["20mごと", "100mごと", "10mごと", "25mごと"],
+    "3分の2以上": ["過半数（2分の1以上）", "4分の3以上", "5分の3以上", "3分の1以上"],
+    "約1.2前後（人口維持の2.07を大きく下回る）": ["約2.1前後（人口維持水準）", "約1.8前後", "約0.6前後", "約2.5前後"],
+    "4年": ["2年", "3年", "5年", "6年"],
+    "6年": ["3年", "4年", "5年", "8年"],
+    "出席議員の3分の2以上": ["出席議員の過半数", "総議員の3分の2以上", "出席議員の4分の3以上", "出席議員の5分の3以上"],
+    "18歳以上（選挙権を持つ国民）": ["20歳以上", "25歳以上", "30歳以上", "16歳以上"],
+    "有権者の50分の1以上": ["有権者の3分の1以上", "有権者の10分の1以上", "有権者の100分の1以上", "有権者の過半数"],
+    "有権者の3分の1以上": ["有権者の50分の1以上", "有権者の過半数", "有権者の4分の1以上", "有権者の10分の1以上"],
+    "465議席": ["248議席", "480議席", "500議席", "300議席"],
+    "248議席": ["465議席", "242議席", "300議席", "150議席"],
+    "過半数": ["3分の2以上", "4分の3以上", "3分の1以上", "全会一致"],
+    "14名": ["10名", "12名", "15名", "9名"],
+    "11ブロック": ["8ブロック", "9ブロック", "10ブロック", "47ブロック"],
+    "年2％": ["年5％", "年1％", "年0％", "年3％"],
+    "約99.7％": ["約80.0％", "約65.5％", "約50.2％", "約90.1％"]
+  };
+  return numMap[ans] || null;
+}
+
+const SUFFIX_LIST = [
+  "工業地帯", "工業地域", "気候帯", "の戦い", "の改革", "の乱", "の変",
+  "条約", "宣言", "会議", "協定", "憲法", "制度", "政策", "主義", "革命",
+  "文化", "幕府", "時代", "大陸", "山脈", "山地", "平野", "盆地", "台地",
+  "半島", "運河", "海流", "気候", "農業", "栽培", "漁業", "発電", "現象",
+  "問題", "裁判", "国会", "選挙", "銀行", "金融", "貿易", "経済", "社会",
+  "機関", "組織", "権利", "自由", "義務", "原則", "事件", "戦争", "一揆",
+  "運動", "法", "権", "税", "市", "県", "川", "湖", "島", "山", "海", "国", "京", "寺", "城"
+];
+
+function getSuffix(str) {
+  const clean = str.replace(/（.*?）/g, "").trim();
+  for (const s of SUFFIX_LIST) {
+    if (clean.endsWith(s)) return s;
+  }
+  return "";
+}
+
+const DEDICATED_GROUPS = [
+  ["ユーラシア大陸", "アフリカ大陸", "北アメリカ大陸", "南アメリカ大陸", "オーストラリア大陸", "南極大陸"],
+  ["太平洋", "大西洋", "インド洋", "北極海"],
+  ["熱帯", "乾燥帯", "温帯", "冷帯（亜寒帯）", "寒帯"],
+  ["地中海性気候", "西岸海洋性気候", "温暖湿潤気候", "ステップ気候", "砂漠気候", "ツンドラ気候", "高山気候", "サバナ気候", "熱帯雨林気候"],
+  ["扇状地", "三角州（デルタ）", "リアス海岸", "輪中（わじゅう）", "フィヨルド", "ポルダー（干拓地）", "カルデラ"],
+  ["焼畑農業", "プランテーション", "遊牧", "混合農業", "酪農", "近郊農業", "促成栽培", "抑制栽培（高冷地農業）", "二毛作", "輪作"],
+  ["稲作（水田稲作）", "畑作（麦・雑穀）", "狩猟・採集", "焼畑農業", "遊牧"],
+  ["キリスト教", "イスラム教", "仏教", "ヒンドゥー教", "ユダヤ教"],
+  ["黒潮（日本海流）", "親潮（千島海流）", "対馬海流", "リマン海流", "北大西洋海流"],
+  ["南東の季節風", "北西の季節風", "偏西風", "貿易風", "やませ"],
+  ["中京工業地帯", "京浜工業地帯", "阪神工業地帯", "北九州工業地帯", "瀬戸内工業地域", "東海工業地域", "京葉工業地域", "北関東工業地域"],
+  ["水俣病", "イタイイタイ病", "四日市ぜんそく", "新潟水俣病"],
+  ["元禄文化", "化政文化", "桃山文化", "東山文化", "北山文化", "鎌倉文化", "国風文化", "天平文化", "飛鳥文化"],
+  ["享保の改革", "寛政の改革", "天保の改革", "大化の改新", "地租改正"],
+  ["大日本帝国憲法", "日本国憲法", "十七条の憲法", "御成敗式目（貞永式目）", "武家諸法度", "大宝律令"],
+  ["自由権", "社会権", "平等権", "参政権", "請求権（人権を守るための権利）", "新しい人権"],
+  ["生存権", "教育を受ける権利", "勤労の権利", "労働基本権", "幸福追求権", "法の下の平等", "プライバシーの権利", "環境権", "知る権利", "自己決定権"],
+  ["通常国会（常会）", "臨時国会（臨時会）", "特別国会（特別会）", "参議院の緊急集会"],
+  ["小選挙区制", "比例代表制", "小選挙区比例代表並立制", "中選挙区制", "大選挙区制"],
+  ["買いオペレーション（金融緩和）", "売りオペレーション（金融引き締め）", "累進課税", "固定価格買取制度（FIT）"],
+  ["円高", "円安", "インフレーション（インフレ）", "デフレーション（デフレ）", "スタグフレーション"],
+  ["直接税", "間接税", "累進課税", "消費税", "国税", "地方税"],
+  ["内閣が作成し、国会が議決する", "国会が作成し、内閣が議決する", "内閣が作成し、裁判所が承認する", "財務省が作成し、天皇が決定する"],
+  ["UNESCO（ユネスコ）", "UNICEF（ユニセフ）", "WHO（世界保健機関）", "UNHCR（国連難民高等弁務官事務所）", "WTO（世界貿易機関）", "IMF", "ILO"],
+  ["日米和親条約", "日米修好通商条約", "下関条約", "ポーツマス条約", "ベルサイユ条約", "サンフランシスコ平和条約", "日米安全保障条約", "日韓基本条約", "日ソ共同宣言", "日中共同声明"],
+  ["承久の乱", "応仁の乱", "壬申の乱", "保元の乱・平治の乱", "大塩平八郎の乱", "島原・天草一揆", "西南戦争"],
+  ["ベルリンの壁崩壊", "ソビエト連邦の解体", "キューバ危機", "朝鮮戦争", "ベトナム戦争", "石油危機（オイルショック）", "アメリカ同時多発テロ"]
+];
+
 function makeChoices(qObj) {
-  const sameGradeTag = ALL_QS.filter(x => x.id !== qObj.id && x.grade === qObj.grade && x.tag === qObj.tag && x.a !== qObj.a);
-  const allTag = ALL_QS.filter(x => x.id !== qObj.id && x.tag === qObj.tag && x.a !== qObj.a);
-  const pool = sameGradeTag.length >= 6 ? sameGradeTag : (allTag.length >= 4 ? allTag : ALL_QS.filter(x => x.a !== qObj.a));
-  const picked = [];
-  const used = new Set([qObj.a]);
-  for (const cand of shuffle(pool)) {
-    if (!used.has(cand.a)) {
-      picked.push({ a: cand.a, isCorrect: false });
-      used.add(cand.a);
-      if (picked.length === 3) break;
+  // 1. Dedicated numeric distractors
+  const numDists = makeNumericDistractors(qObj.a);
+  if (numDists) {
+    const picked = shuffle(numDists).slice(0, 3).map(a => ({ a, isCorrect: false }));
+    picked.push({ a: qObj.a, isCorrect: true });
+    return shuffle(picked);
+  }
+
+  // 2. Dedicated high-precision peer groups (continents, climates, cultures, treaties, etc.)
+  for (const grp of DEDICATED_GROUPS) {
+    if (grp.includes(qObj.a)) {
+      const peers = grp.filter(x => x !== qObj.a && !(qObj.q.includes(x) && x.length >= 2));
+      if (peers.length >= 3) {
+        const picked = shuffle(peers).slice(0, 3).map(a => ({ a, isCorrect: false }));
+        picked.push({ a: qObj.a, isCorrect: true });
+        return shuffle(picked);
+      }
     }
   }
+
+  const targetLen = qObj.a.length;
+  const targetSuf = getSuffix(qObj.a);
+  const targetStageIdx = STAGES.findIndex(s => s.id === qObj.stageId);
+
+  const scoredMap = new Map();
+  for (const cand of ALL_QS) {
+    if (cand.a === qObj.a) continue;
+    let score = 0;
+
+    if (cand.catId === qObj.catId) score += 60;
+    else if (cand.grade === qObj.grade) score += 15;
+
+    if (cand.catId === qObj.catId) {
+      const cStIdx = STAGES.findIndex(s => s.id === cand.stageId);
+      const dist = Math.abs(cStIdx - targetStageIdx);
+      if (dist === 0) score += 30;
+      else if (dist <= 2) score += 18;
+    }
+
+    if (cand.tag === qObj.tag) score += 50;
+
+    const cSuf = getSuffix(cand.a);
+    if (targetSuf && cSuf === targetSuf) score += 75;
+
+    const lenDiff = Math.abs(cand.a.length - targetLen);
+    if (lenDiff <= 2) score += 22;
+    else if (lenDiff <= 5) score += 10;
+    else if (lenDiff >= 10) score -= 35;
+
+    if (qObj.q.includes(cand.a) && cand.a.length >= 2) score -= 100;
+
+    const prev = scoredMap.get(cand.a);
+    if (!prev || score > prev.score) {
+      scoredMap.set(cand.a, { a: cand.a, score });
+    }
+  }
+
+  const sorted = Array.from(scoredMap.values()).sort((x, y) => y.score - x.score);
+  // Keep only top plausible distractors (tight pool of top 5 within 30 pts of #1)
+  const bestScore = sorted.length ? sorted[0].score : 0;
+  let topPool = sorted.filter(x => x.score >= bestScore - 30).slice(0, 5);
+  if (topPool.length < 3) topPool = sorted.slice(0, 4);
+  const picked = shuffle(topPool).slice(0, 3).map(x => ({ a: x.a, isCorrect: false }));
   picked.push({ a: qObj.a, isCorrect: true });
   return shuffle(picked);
 }
